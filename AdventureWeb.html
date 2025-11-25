@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="icon" type="image/png" href="web_adventurs_logo.png" />
+  <title>AdventureWeb-Companion App</title>
+  <style>
+    @font-face {
+    font-family: 'SupercellMagic';
+    src: url('fonts/Supercell-Magic Regular.ttf') format('woff2'),
+         url('fonts/Supercell-Magic Regular.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+body {
+    font-family: 'SupercellMagic', sans-serif;
+}
+
+    :root{
+  --blue:#2b7cff; --orange:#ff8a2b; --red:#e53935; --green:#2eb572;
+  --bg:#0f1724; --card:#0b1220; --muted:#9aa4b2; --glass: rgba(255,255,255,0.03);
+  --radius:12px; --gap:14px; font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#061826 0%, #071122 100%);color:#e6eef6;min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:28px}
+.app{width:1100px;max-width:100%;display:grid;grid-template-columns:360px 1fr;gap:24px}
+
+/* Sidebar */
+.sidebar{background:var(--card);padding:18px;border-radius:14px;box-shadow:0 6px 18px rgba(2,6,23,0.6)}
+.logo{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.logo .badge{width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,var(--blue),var(--green));display:flex;align-items:center;justify-content:center;font-weight:700}
+h1{font-size:18px;margin:0}
+p.lead{color:var(--muted);font-size:13px;margin:6px 0 12px}
+
+.categories{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.cat-btn{padding:10px;border-radius:10px;border:none;color:white;font-weight:600;cursor:pointer}
+.cat-blue{background:var(--blue)}.cat-orange{background:var(--orange)}.cat-red{background:var(--red)}.cat-green{background:var(--green)}
+
+.global-settings{background:var(--glass);padding:10px;border-radius:10px}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+select,input[type=radio]{width:100%}
+
+/* Main */
+.main{display:flex;flex-direction:column;gap:14px}
+.controls{display:flex;gap:12px;align-items:center}
+.search{flex:1}
+input.searchbox{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.card{background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.03);cursor:pointer;transition:transform .12s}
+.card:hover{transform:translateY(-6px)}
+.card h3{margin:0 0 6px;font-size:15px}
+.card p{margin:0;color:var(--muted);font-size:13px}
+
+.tag{display:inline-block;padding:6px 8px;border-radius:999px;font-size:12px;color:#061122;font-weight:700}
+.tag.blue{background:var(--blue)}.tag.orange{background:var(--orange)}.tag.red{background:var(--red)}.tag.green{background:var(--green)}
+
+/* Modal */
+.modal-backdrop{
+  position:fixed;inset:0;
+  background:rgba(2,6,23,0.6);
+  display:flex;align-items:center;justify-content:center;z-index:40;
+  padding:12px; /* padding pour mobile */
+}
+
+.modal{
+  width:820px;max-width:95%;
+  background:linear-gradient(180deg,#071826,#05111a);
+  border-radius:14px;
+  display:flex;
+  flex-direction:column;
+  max-height:90vh; /* ne dépasse jamais 90% de l'écran */
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,0.04);
+}
+
+.modal-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0}
+.modal-body{
+  margin-top:12px;
+  display:grid;
+  grid-template-columns:1fr 260px;
+  gap:12px;
+  overflow-y:auto; /* contenu scrollable si dépassement */
+  flex:1; /* prend tout l'espace restant */
+}
+.example{background:var(--card);padding:12px;border-radius:10px;color:var(--muted)}
+
+/* Timer box */
+.timer-box{background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.03)}
+.bigtime{font-size:40px;font-weight:700;text-align:center}
+.progress{height:10px;background:rgba(255,255,255,0.04);border-radius:999px;overflow:hidden;margin-top:10px}
+.progress > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--orange),#ffcd6b)}
+
+.btn{display:inline-block;padding:8px 12px;border-radius:8px;border:none;background:#0ea5a3;color:#021011;font-weight:700;cursor:pointer}
+.btn.secondary{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+.footer{color:var(--muted);font-size:13px;padding-top:8px}
+
+/* Responsive */
+@media (max-width:900px){
+  .app{grid-template-columns:1fr;}
+  .modal-body{grid-template-columns:1fr;}
+}
+
+/* Mobile adaptation */
+@media (max-width:480px){
+  .modal{
+    max-height:95vh;
+  }
+  .modal-body{
+    grid-template-columns:1fr;
+    padding:12px;
+  }
+}
+
+/* Footer de la modale */
+.modal-footer{
+  flex-shrink:0;
+  display:flex;
+  justify-content:space-between;
+  padding:12px;
+  border-top:1px solid rgba(255,255,255,0.1);
+  background:linear-gradient(180deg,#071826,#05111a);
+}
+
+/* Circular timer */
+.timer-circle {
+  width: 180px;
+  height: 180px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.timer-circle svg {
+  transform: rotate(-90deg);
+}
+
+.timer-circle circle {
+  fill: none;
+  stroke-width: 10;
+  stroke-linecap: round;
+}
+
+.timer-bg {
+  stroke: rgba(255,255,255,0.05);
+}
+
+.timer-progress {
+  stroke: #4caf50;
+  transition: stroke 0.2s linear;
+}
+
+.timer-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  font-weight: 700;
+}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="badge">
+        <img src="web_adventurs_logo.png" alt="Logo CA" style="width:40px; height:60px; object-fit:contain;">
+        </div>
+        <div>
+          <h1>AdventureWeb</h1>
+          <p class="lead">Game companion — cards & challenges</p>
+        </div>
+      </div>
+
+      <div class="categories">
+        <button class="cat-btn cat-blue" data-cat="Opportunities">Opportunities</button>
+        <button class="cat-btn cat-orange" data-cat="Missions">Missions</button>
+        <button class="cat-btn cat-red" data-cat="CyberDangers">CyberDangers</button>
+        <button class="cat-btn cat-green" data-cat="Digital Assistance">Digital Assistance</button>
+      </div>
+      <div style="height:12px"></div>
+      <div class="footer">Select a category to view the cards.<br>Clicking on a card displays a sample answer and, for missions, starts the timer.</div>
+    </aside>
+
+    <main class="main">
+      <div class="controls">
+        <input class="searchbox" id="search" placeholder="Search for a map by keyword..." />
+        <div style="width:200px;display:flex;gap:8px">
+          <select id="filterCategory">
+            <option value="Opportunities">Opportunities</option>
+            <option value="Missions">Missions</option>
+            <option value="CyberDangers">CyberDangers</option>
+            <option value="Digital Assistance">Digital Assistance</option>
+          </select>
+        </div>
+      </div>
+
+      <section class="cards-grid" id="cardsGrid" aria-live="polite"></section>
+    </main>
+  </div>
+
+  <!-- Modal -->
+<div id="modalWrap" style="display:none" class="modal-backdrop">
+  <div class="modal" role="dialog" aria-modal="true">
+    <!-- Header -->
+    <div class="modal-header">
+      <div>
+        <h2 id="modalTitle">Titre carte</h2>
+        <div id="modalTag" style="margin-top:6px"></div>
+      </div>
+      <div>
+        <button class="btn secondary" id="closeModal">Close</button>
+      </div>
+    </div>
+
+        <aside>
+  <div class="timer-box">
+    <label style="color:var(--muted);font-size:13px">Difficulty (per map)</label>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="diff" value="facile"/>Easy</label>
+      <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="diff" value="moyen" checked/>Average</label>
+      <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="diff" value="difficile"/>Difficult</label>
+    </div>
+
+    <div style="height:12px"></div>
+
+    <!-- CERCLE ANIMÉ -->
+    <div class="timer-circle">
+      <svg width="180" height="180">
+        <circle class="timer-bg" cx="90" cy="90" r="80"></circle>
+        <circle class="timer-progress" cx="90" cy="90" r="80"></circle>
+      </svg>
+      <div class="timer-text" id="circleTime">00:00</div>
+    </div>
+
+    <div style="height:10px"></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn" id="startTimer">Start timer</button>
+      <button class="btn secondary" id="stopTimer">Stop</button>
+    </div>
+    <div style="height:8px"></div>
+    <div style="font-size:10px;color:var(--muted);">Easy = 60s | Average = 45s | Difficult = 30s</div>
+  </div>
+</aside>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Data: cards with title and example answer
+    const cards = {
+      "Opportunities": [
+        {title:"Viral Post", text:"Draw 1 extra card.", example:"Example: Sharing a useful safety infographic that becomes widely reposted."},
+{title:"Helpful Tutorial", text:"Gain 1 Trust Token.", example:"Example: Briefly explaining how to enable two-factor authentication."},
+{title:"Reliable Source Found", text:"Move forward 2 spaces.", example:"Example: Finding a scientific article or institutional website that confirms the info."},
+{title:"Constructive Discussion", text:"Draw 1 card.", example:"Example: Participating in a thread where misinformation is corrected with sources."},
+{title:"Creative Content Shared", text:"Move forward 1 space.", example:"Example: Posting an explanatory video about data protection."},
+{title:"Comment Received", text:"Play again.", example:"Example: Your comment provides evidence or a trustworthy source."},
+{title:"Online Collaboration", text:"Exchange 1 card with a player.", example:"Example: Working together on a shared document to improve security."},
+{title:"New Digital Tool", text:"Draw 2 cards, keep 1.", example:"Example: Discovering a free and useful password manager."},
+{title:"Secure Sharing", text:"Protect 1 card in your hand.", example:"Example: Using an expiring link to share a sensitive file."},
+{title:"Well-Referenced Article", text:"Move to the next yellow space.", example:"Example: A long-form article cited by several reputable sources."},
+{title:"Helpful Post", text:"Take 1 Digital Help card.", example:"Example: A tutorial about automatic backups."},
+{title:"Effective Search", text:"Draw 1 Mission card.", example:"Example: Using keywords and filters to find the original source."},
+{title:"Good SEO Ranking", text:"Play again if mini-mission is completed.", example:"Example: Identifying an official site among the top results."},
+{title:"Verified Information", text:"Gain 1 protection turn.", example:"Example: Verifying a photo through metadata and reverse image search."},
+{title:"Kind Discussion", text:"Remove an active CyberDanger.", example:"Example: Moderation preventing harassment."},
+{title:"Smart Archiving", text:"Retrieve a card from the discard pile.", example:"Example: Restoring a recent cloud backup."},
+{title:"Digital Tip", text:"Protect your next Token.", example:"Example: Enabling login alerts on an important account."},
+{title:"Smooth Navigation", text:"Move forward 3 spaces.", example:"Example: Using a lightweight and secure browser for research."},
+{title:"Good Moderation", text:"Draw 1 Opportunity card.", example:"Example: A moderator removing a fake giveaway."},
+{title:"Inspiring Creation", text:"Swap your position with a player.", example:"Example: Publishing a guide that helps the community."}
+
+      ],
+      "Missions": [
+        {title:"Secure Password", text:"Create a password (12+ characters).", example:"Ex: 'G7!vL#9rQe2$' — mix of upper/lowercase letters, numbers, and symbols."},
+{title:"Phishing Signs", text:"Name 2 signs of a phishing email.", example:"Ex: Suspicious sender address + spelling mistakes, shortened link leading somewhere else."},
+{title:"Reliable / Unreliable Info", text:"Give 1 reliable example and 1 unreliable.", example:"Ex: Reliable = official website; Unreliable = anonymous blog without sources."},
+{title:"Enable 2FA", text:"Explain how to activate two-factor authentication.", example:"Ex: Settings > Security > Enable Google Authenticator or SMS."},
+{title:"Online Behavior", text:"Describe good online behavior.", example:"Ex: Respect others, verify before sharing, use privacy settings."},
+{title:"Digital Footprint", text:"Explain what a digital footprint is.", example:"Ex: All data (posts, likes) that can be used to profile you online."},
+{title:"Risks of Sharing Personal Info", text:"Name 2 risks of sharing info.", example:"Ex: Identity theft, banking data theft."},
+{title:"Secure Wi-Fi", text:"How to secure a Wi-Fi connection.", example:"Ex: Change admin password, enable WPA3/WPA2, hide SSID."},
+{title:"3 Best Practices", text:"List 3 cybersecurity best practices.", example:"Ex: Long passwords, regular updates, backups."},
+{title:"What Is a Cookie", text:"Explain what an internet cookie is.", example:"Ex: Small file stored by the browser to remember preferences or sessions."},
+{title:"Spot a Fake Profile", text:"Give 2 clues of a fake profile.", example:"Ex: Few friends, stock photos, inconsistencies in the bio."},
+{title:"Edited Image", text:"How to detect a modified image.", example:"Ex: Look for artifacts, inconsistent shadows, reverse image search."},
+{title:"Respectful Message", text:"Give an example of a respectful message online.", example:"Ex: 'Thanks for your point of view — I see it differently, here’s why…'."},
+{title:"Identify True/False Info", text:"Find 1 true piece of info and 1 false.", example:"Ex: True = official statement; False = meme without a source."},
+{title:"Protect an Account", text:"Explain how to secure a social account.", example:"Ex: Enable 2FA, use a unique password, check active sessions."}
+
+      ],
+      "CyberDangers": [
+        {title:"Virus", text:"Move back 2 spaces.", example:"Ex: Executable file downloaded from an unsafe website infecting the computer."},
+{title:"Phishing", text:"Discard 1 card.", example:"Ex: Email requesting urgent verification with a malicious link."},
+{title:"Data Breach", text:"Skip your turn.", example:"Ex: A service’s database has been compromised."},
+{title:"Ransomware", text:"Give away 1 Opportunity card.", example:"Ex: Files encrypted and a ransom demanded."},
+{title:"Online Troll", text:"Move back to the Forum.", example:"Ex: User posting provocative messages to create conflict."},
+{title:"Fake Giveaway", text:"Discard your best card.", example:"Ex: Contest asking for personal info to win — scam."},
+{title:"Scam", text:"Move back 3 spaces.", example:"Ex: Too-good-to-be-true offer (easy money) requiring an upfront payment."},
+{title:"Malware", text:"Draw another CyberDanger card.", example:"Ex: Spyware installed through an unofficial browser extension."},
+{title:"Message Scam", text:"Skip one turn.", example:"Ex: Message from a hacked friend’s account asking for urgent money."},
+{title:"Information Overload", text:"Discard 2 cards.", example:"Ex: Conflicting info streams preventing quick fact-checking."},
+{title:"Identity Theft", text:"Swap your hand.", example:"Ex: Someone impersonates you and posts under your name."},
+{title:"Mass Spam", text:"Discard a random card.", example:"Ex: Inbox filled with unsolicited commercial emails."},
+{title:"Fake Website", text:"Go back to the start of the zone.", example:"Ex: Website imitating a bank to steal login credentials."},
+{title:"Harassment", text:"Lose 1 Trust Token.", example:"Ex: Repeated aggressive comments targeting a player."},
+{title:"Fake News", text:"Mini-question or move back 1 space.", example:"Ex: Article with an alarming headline and no reliable sources."}
+
+      ],
+      "Digital Assistance": [
+        {title:"Antivirus", text:"Cancel 1 CyberDanger.", example:"Ex: Software that detects and removes known malware."},
+{title:"Two-Factor Authentication", text:"Protect 1 Token.", example:"Ex: Activating a temporary code via an authentication app."},
+{title:"VPN", text:"Ignore the next red space.", example:"Ex: Encrypts traffic to browse more privately."},
+{title:"Firewall", text:"Block one attack targeting your hand.", example:"Ex: Network rules preventing suspicious incoming connections."},
+{title:"System Update", text:"Cancel the last CyberDanger you received.", example:"Ex: Security patch fixing a vulnerability that was exploited."},
+{title:"Cloud Backup", text:"Retrieve 1 card from the discard pile.", example:"Ex: Restoring a lost file from cloud backup."},
+{title:"Parental Control", text:"Block a player.", example:"Ex: Restricting a player's access to certain areas (dark web)."},
+{title:"Private Browsing", text:"Protect your hand for 2 turns.", example:"Ex: No history or temporary cookies being saved."},
+{title:"Password Manager", text:"Draw 2 cards.", example:"Ex: Using a password vault to generate and store strong passwords."},
+{title:"Anti-Spam Filter", text:"Redirect 1 CyberDanger to another player.", example:"Ex: Automatic filtering of malicious emails."}
+      ]
+    };
+
+// -------------------- Variables principales --------------------
+const grid = document.getElementById('cardsGrid');
+const filterCategory = document.getElementById('filterCategory');
+const searchBox = document.getElementById('search');
+
+const modalWrap = document.getElementById('modalWrap');
+const modalTitle = document.getElementById('modalTitle');
+const modalText = document.getElementById('modalText');
+const modalExample = document.getElementById('modalExample');
+const modalTag = document.getElementById('modalTag');
+const startTimerBtn = document.getElementById('startTimer');
+const stopTimerBtn = document.getElementById('stopTimer');
+const circleTime = document.getElementById('circleTime');
+const circleProgress = document.querySelector('.timer-progress');
+const closeModalBtn = document.getElementById('closeModal');
+const resetBtn = document.getElementById('resetState');
+
+let timer = null;
+let totalTime = 60;
+let remaining = 60;
+
+// Cercle SVG
+const radius = 80;
+const circumference = 2 * Math.PI * radius;
+circleProgress.style.strokeDasharray = circumference;
+
+// -------------------- Fonctions utilitaires --------------------
+function escapeHtml(unsafe){
+  return unsafe
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/\"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+// -------------------- Création et rendu des cartes --------------------
+function createCardElement(cat, card){
+  const el = document.createElement('div');
+  el.className = 'card';
+  el.setAttribute('tabindex',0);
+
+  const tagClass = (cat==='Opportunities') ? 'tag blue' :
+                   (cat==='Missions') ? 'tag orange' :
+                   (cat==='CyberDangers') ? 'tag red' : 'tag green';
+
+  el.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3>${escapeHtml(card.title)}</h3>
+      <span class="${tagClass}">${cat}</span>
+    </div>
+    <p>${escapeHtml(card.text)}</p>
+  `;
+
+  el.addEventListener('click',()=>openModal(cat,card));
+  return el;
+}
+
+function renderAll(filter, query){
+  grid.innerHTML='';
+  const keys = Object.keys(cards);
+
+  keys.forEach(k=>{
+    if(filter && k !== filter) return;
+    cards[k].forEach(c=>{
+      if(query && query.trim() !== ''){
+        const q = query.toLowerCase();
+        if(!(c.title.toLowerCase().includes(q) ||
+             c.text.toLowerCase().includes(q) ||
+             c.example.toLowerCase().includes(q))) return;
+      }
+      grid.appendChild(createCardElement(k, c));
+    })
+  });
+}
+
+// -------------------- Chrono --------------------
+function updateCircle() {
+  const pct = remaining / totalTime;
+  const offset = circumference * (1 - pct);
+  circleProgress.style.strokeDashoffset = offset;
+
+  const mm = Math.floor(remaining / 60).toString().padStart(1,'0');
+  const ss = (remaining % 60).toString().padStart(2,'0');
+  circleTime.textContent = `${mm}:${ss}`;
+
+  if(pct > 0.5) circleProgress.style.stroke = 'green';
+  else if(pct > 0.2) circleProgress.style.stroke = 'orange';
+  else circleProgress.style.stroke = 'red';
+}
+
+function setChronoByDifficulty() {
+  const checked = document.querySelector('input[name="diff"]:checked')?.value || 'facile';
+  totalTime = { facile: 60, moyen: 45, difficile: 30 }[checked];
+  remaining = totalTime;
+  updateCircle();
+}
+
+// -------------------- Modale --------------------
+function openModal(cat, card) {
+  modalWrap.style.display = 'flex';
+  modalTitle.textContent = card.title;
+  modalText.textContent = card.text;
+  modalExample.textContent = card.example;
+
+  const tagClass = (cat==='Opportunities') ? 'tag blue' :
+                   (cat==='Missions') ? 'orange' :
+                   (cat==='CyberDangers') ? 'red' : 'green';
+  modalTag.innerHTML = `<span class="tag ${tagColor}">${cat}</span>`;
+
+  // Cocher Facile par défaut
+  document.querySelectorAll('input[name="diff"]').forEach(r => r.checked = r.value==='facile');
+
+  setChronoByDifficulty();
+  clearInterval(timer);
+}
+
+// -------------------- Événements --------------------
+// Boutons catégories
+document.querySelectorAll('.cat-btn').forEach(b=>{
+  b.addEventListener('click',()=>{
+    const cat = b.getAttribute('data-cat');
+    filterCategory.value = cat;
+    renderAll(cat, searchBox.value);
+  });
+});
+
+// Filtres
+filterCategory.addEventListener('change',()=>renderAll(filterCategory.value,searchBox.value));
+searchBox.addEventListener('input',()=>renderAll(filterCategory.value,searchBox.value));
+
+// Radios difficulté
+document.querySelectorAll('input[name="diff"]').forEach(radio => {
+  radio.addEventListener('change', setChronoByDifficulty);
+});
+
+// Boutons chrono
+startTimerBtn.addEventListener('click', () => {
+  clearInterval(timer);
+  startTimerBtn.disabled = true; // désactive le bouton Lancer
+  stopTimerBtn.disabled = false; // active le bouton Arrêter
+
+  timer = setInterval(() => {
+    remaining--;
+    updateCircle();
+    if (remaining <= 0) {
+      remaining = 0;
+      clearInterval(timer);
+      startTimerBtn.disabled = false;
+      stopTimerBtn.disabled = true;
+      alert('Temps écoulé !');
+    }
+  }, 1000);
+});
+
+stopTimerBtn.addEventListener('click', () => {
+  clearInterval(timer);
+  startTimerBtn.disabled = false; // réactive Lancer
+  stopTimerBtn.disabled = true; // désactive Arrêter
+});
+
+
+stopTimerBtn.addEventListener('click', () => clearInterval(timer));
+
+// Fermer modale
+closeModalBtn.addEventListener('click', () => {
+  modalWrap.style.display = 'none';
+  clearInterval(timer);
+});
+
+// Reset
+resetBtn.addEventListener('click', () => {
+  filterCategory.value = 'Opportunities';
+  renderAll('Opportunities', '');
+  searchBox.value = '';
+  document.querySelectorAll('input[name="diff"]').forEach(r => r.checked = r.value==='facile');
+  setChronoByDifficulty();
+  alert('Réinitialisé');
+});
+
+// Escape ferme modale
+window.addEventListener('keydown',(e)=>{
+  if(e.key==='Escape'){
+    modalWrap.style.display='none';
+    clearInterval(timer);
+  }
+});
+
+// -------------------- Rendu initial --------------------
+renderAll('Opportunities', '');
+filterCategory.value = 'Opportunities';
+setChronoByDifficulty();
+
+</script>
+</body>
+</html>
